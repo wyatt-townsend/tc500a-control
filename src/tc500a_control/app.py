@@ -54,7 +54,12 @@ app = FastAPI(title="TC500A Control", lifespan=lifespan)
 api = APIRouter(prefix="/api")
 device = APIRouter(prefix="/thermostats/{thermostat_id}")
 
+# Frontend
+app.include_router(api)
+app.frontend("/", directory="frontend/dist", check_dir=False)
 
+
+# API
 @app.get("/health")
 def health() -> HealthStatus:
     return HealthStatus(status="ok")

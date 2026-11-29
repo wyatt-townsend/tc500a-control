@@ -1,0 +1,8 @@
+services:
+  tc500a:
+    build: .
+    network_mode: host
+    env_file: .env
+    volumes:
+      - ./thermostats.toml:/app/thermostats.toml:ro
+    restart: unless-stopped
