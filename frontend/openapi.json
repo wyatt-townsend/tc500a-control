@@ -5,24 +5,6 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/health": {
-      "get": {
-        "summary": "Health",
-        "operationId": "health_health_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HealthStatus"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/thermostats": {
       "get": {
         "summary": "List Thermostats",
@@ -330,6 +312,45 @@
         }
       }
     },
+    "/api/thermostats/{thermostat_id}/usage": {
+      "get": {
+        "summary": "Read Usage",
+        "operationId": "read_usage_api_thermostats__thermostat_id__usage_get",
+        "parameters": [
+          {
+            "name": "thermostat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thermostat Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageValue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/thermostats/{thermostat_id}/setpoints/cool/effective": {
       "get": {
         "summary": "Read Effective Cool Setpoint",
@@ -611,6 +632,24 @@
           }
         }
       }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -761,6 +800,32 @@
         ],
         "title": "Transition",
         "description": "A change point: the state holds until the day's next transition."
+      },
+      "UsageValue": {
+        "properties": {
+          "fan_hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Fan Hours"
+          },
+          "compressor_hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Compressor Hours"
+          },
+          "backup_heat_hours": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Backup Heat Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fan_hours",
+          "compressor_hours",
+          "backup_heat_hours"
+        ],
+        "title": "UsageValue"
       },
       "ValidationError": {
         "properties": {

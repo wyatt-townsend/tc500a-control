@@ -4,23 +4,6 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/thermostats": {
         parameters: {
             query?: never;
@@ -125,6 +108,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/thermostats/{thermostat_id}/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Usage */
+        get: operations["read_usage_api_thermostats__thermostat_id__usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/thermostats/{thermostat_id}/setpoints/cool/effective": {
         parameters: {
             query?: never;
@@ -188,6 +188,23 @@ export interface paths {
         get: operations["read_heat_setpoint_api_thermostats__thermostat_id__setpoints_heat__state__get"];
         /** Write Heat Setpoint */
         put: operations["write_heat_setpoint_api_thermostats__thermostat_id__setpoints_heat__state__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Health */
+        get: operations["health_health_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -262,6 +279,15 @@ export interface components {
             time: string;
             state: components["schemas"]["OccupancyState"];
         };
+        /** UsageValue */
+        UsageValue: {
+            /** Fan Hours */
+            fan_hours: number;
+            /** Compressor Hours */
+            compressor_hours: number;
+            /** Backup Heat Hours */
+            backup_heat_hours: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -306,26 +332,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthStatus"];
-                };
-            };
-        };
-    };
     list_thermostats_api_thermostats_get: {
         parameters: {
             query?: never;
@@ -571,6 +577,37 @@ export interface operations {
             };
         };
     };
+    read_usage_api_thermostats__thermostat_id__usage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thermostat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageValue"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_effective_cool_setpoint_api_thermostats__thermostat_id__setpoints_cool_effective_get: {
         parameters: {
             query?: never;
@@ -765,6 +802,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    health_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthStatus"];
                 };
             };
         };

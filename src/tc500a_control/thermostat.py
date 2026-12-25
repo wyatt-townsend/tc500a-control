@@ -200,6 +200,31 @@ class TC500AThermostat:
             ArrayOf(DailySchedule)([_day(changes) for _, changes in week]),
         )
 
+    # Usage
+    async def get_total_fan_run_time(self) -> float:
+        """Read the total time in hours the fan has run."""
+        hours = await self.app.read_property(
+            self.address, "analog-output,22", "present-value"
+        )
+
+        return float(hours)
+
+    async def get_total_compressor_run_time(self) -> float:
+        """Read the total time in hours the compressor has run."""
+        hours = await self.app.read_property(
+            self.address, "analog-output,31", "present-value"
+        )
+
+        return float(hours)
+
+    async def get_total_backup_heat_run_time(self) -> float:
+        """Read the total time in hours the backup heat has run."""
+        hours = await self.app.read_property(
+            self.address, "analog-output,27", "present-value"
+        )
+
+        return float(hours)
+
 
 def create_bacnet_client(bind: IPv4Interface) -> NormalApplication:
 

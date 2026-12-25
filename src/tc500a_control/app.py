@@ -13,6 +13,7 @@ from tc500a_control.schema import (
     SystemModeValue,
     TemperatureValue,
     ThermostatList,
+    UsageValue,
     WeeklySchedule,
 )
 from tc500a_control.settings import get_settings
@@ -181,6 +182,20 @@ async def write_schedule(
     await thermostat.set_weekly_schedule(schedule)
 
     return await thermostat.get_weekly_schedule()
+
+
+# Usage
+@device.get("/usage")
+async def read_usage(thermostat: ThermostatDep) -> UsageValue:
+    fan_hours = await thermostat.get_total_fan_run_time()
+    compressor_hours = await thermostat.get_total_compressor_run_time()
+    backup_heat_hours = await thermostat.get_total_backup_heat_run_time()
+
+    return UsageValue(
+        fan_hours=fan_hours,
+        compressor_hours=compressor_hours,
+        backup_heat_hours=backup_heat_hours,
+    )
 
 
 device.include_router(setpoints)

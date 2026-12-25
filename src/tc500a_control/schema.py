@@ -80,3 +80,9 @@ class SetpointValue(BaseModel):
 
 class OccupancyValue(BaseModel):
     occupancy: OccupancyState
+
+
+class UsageValue(BaseModel):
+    fan_hours: float = Field(ge=0)
+    compressor_hours: float = Field(ge=0)
+    backup_heat_hours: float = Field(ge=0)
