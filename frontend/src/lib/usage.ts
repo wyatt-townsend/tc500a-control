@@ -42,6 +42,28 @@ export function formatMinutes(value: number | null | undefined) {
   return `${Math.round(value)} min`
 }
 
+// Large counters, grouped: 4344.08 -> "4,344 h"
+export function formatLifeHours(value: number | null | undefined) {
+  if (value === null || value === undefined) return '–'
+  if (value === 0) return '0 h'
+  if (value < 1) return `${value.toFixed(2)} h`
+  if (value < 10) return `${value.toFixed(1)} h`
+  return `${Math.round(value).toLocaleString()} h`
+}
+
+export function formatTracked(value: number | null | undefined) {
+  if (value === null || value === undefined) return null
+  if (value < 0.1) return '< 0.1 h since tracking began'
+  return `+${value.toFixed(1)} h since tracking began`
+}
+
+export function formatMoment(iso: string) {
+  return new Date(iso).toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  })
+}
+
 export function formatHumidity(value: number | null | undefined) {
   if (value === null || value === undefined) return '–'
   return `${Math.round(value)}%`

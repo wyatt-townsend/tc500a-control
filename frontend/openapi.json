@@ -846,6 +846,9 @@
           },
           "totals": {
             "$ref": "#/components/schemas/UsageTotals"
+          },
+          "lifetime": {
+            "$ref": "#/components/schemas/UsageLifetime"
           }
         },
         "type": "object",
@@ -853,7 +856,8 @@
           "thermostat_id",
           "days",
           "changes",
-          "totals"
+          "totals",
+          "lifetime"
         ],
         "title": "ThermostatUsage"
       },
@@ -1068,6 +1072,113 @@
           "thermostats"
         ],
         "title": "UsageHistory"
+      },
+      "UsageLifetime": {
+        "properties": {
+          "ts": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ts"
+          },
+          "fan_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan Hours"
+          },
+          "compressor_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compressor Hours"
+          },
+          "backup_heat_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Heat Hours"
+          },
+          "tracked_since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tracked Since"
+          },
+          "fan_hours_tracked": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fan Hours Tracked"
+          },
+          "compressor_hours_tracked": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compressor Hours Tracked"
+          },
+          "backup_heat_hours_tracked": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Heat Hours Tracked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "fan_hours",
+          "compressor_hours",
+          "backup_heat_hours",
+          "tracked_since",
+          "fan_hours_tracked",
+          "compressor_hours_tracked",
+          "backup_heat_hours_tracked"
+        ],
+        "title": "UsageLifetime",
+        "description": "Cumulative device counters from the newest valid sample, plus change while tracked."
       },
       "UsageTotals": {
         "properties": {

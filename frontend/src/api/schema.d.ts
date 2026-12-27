@@ -293,6 +293,7 @@ export interface components {
             /** Changes */
             changes: components["schemas"]["UsageChange"][];
             totals: components["schemas"]["UsageTotals"];
+            lifetime: components["schemas"]["UsageLifetime"];
         };
         /**
          * Transition
@@ -375,6 +376,28 @@ export interface components {
             end: string;
             /** Thermostats */
             thermostats: components["schemas"]["ThermostatUsage"][];
+        };
+        /**
+         * UsageLifetime
+         * @description Cumulative device counters from the newest valid sample, plus change while tracked.
+         */
+        UsageLifetime: {
+            /** Ts */
+            ts: string | null;
+            /** Fan Hours */
+            fan_hours: number | null;
+            /** Compressor Hours */
+            compressor_hours: number | null;
+            /** Backup Heat Hours */
+            backup_heat_hours: number | null;
+            /** Tracked Since */
+            tracked_since: string | null;
+            /** Fan Hours Tracked */
+            fan_hours_tracked: number | null;
+            /** Compressor Hours Tracked */
+            compressor_hours_tracked: number | null;
+            /** Backup Heat Hours Tracked */
+            backup_heat_hours_tracked: number | null;
         };
         /** UsageTotals */
         UsageTotals: {

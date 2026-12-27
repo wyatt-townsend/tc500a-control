@@ -35,8 +35,11 @@ import {
   formatChangeTime,
   formatHours,
   formatHumidity,
+  formatLifeHours,
   formatMinutes,
+  formatMoment,
   formatPercent,
+  formatTracked,
   mergeDays,
   runtimeMetrics,
   shortDate,
@@ -169,6 +172,116 @@ function DailyChart({ data, series, format, yTickFormat }: DailyChartProps) {
         ))}
       </LineChart>
     </ChartContainer>
+  )
+}
+
+function LifetimeCard({
+  allIds,
+  thermostats,
+}: {
+  allIds: string[]
+  thermostats: ThermostatUsage[]
+}) {
+  const rows = [
+    {
+      label: 'Fan run time',
+      value: (t: ThermostatUsage) => t.lifetime.fan_hours,
+      tracked: (t: ThermostatUsage) => t.lifetime.fan_hours_tracked,
+    },
+    {
+      label: 'Compressor run time',
+      value: (t: ThermostatUsage) => t.lifetime.compressor_hours,
+      tracked: (t: ThermostatUsage) => t.lifetime.compressor_hours_tracked,
+    },
+    {
+      label: 'Backup heat run time',
+      value: (t: ThermostatUsage) => t.lifetime.backup_heat_hours,
+      tracked: (t: ThermostatUsage) => t.lifetime.backup_heat_hours_tracked,
+    },
+  ]
+
+  const withLifetime = thermostats.filter((t) => t.lifetime.ts !== null)
+  if (withLifetime.length === 0) return null
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Lifetime totals</CardTitle>
+        <CardDescription>
+          Total hours each thermostat has recorded since it was made, not a
+          date range.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-2">
+        {withLifetime.map((thermostat) => {
+          const { lifetime } = thermostat
+          const fan = lifetime.fan_hours
+          const compressor = lifetime.compressor_hours
+          const share =
+            fan !== null && fan > 0 && compressor !== null
+              ? compressor / fan
+              : null
+
+          return (
+            <div
+              key={thermostat.thermostat_id}
+              className="flex flex-col gap-2 rounded-lg border p-3"
+            >
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                <span
+                  className="size-2 rounded-full"
+                  style={{
+                    backgroundColor: thermostatColor(
+                      allIds,
+                      thermostat.thermostat_id,
+                    ),
+                  }}
+                />
+                <span className="capitalize">
+                  {displayName(thermostat.thermostat_id)}
+                </span>
+              </div>
+
+              <div className="flex flex-col divide-y text-sm">
+                {rows.map((row) => {
+                  const trackedText = formatTracked(row.tracked(thermostat))
+                  return (
+                    <div
+                      key={row.label}
+                      className="flex items-baseline justify-between gap-2 py-2"
+                    >
+                      <span className="text-muted-foreground">{row.label}</span>
+                      <span className="text-right">
+                        <span className="block text-lg font-medium tabular-nums">
+                          {formatLifeHours(row.value(thermostat))}
+                        </span>
+                        {trackedText && (
+                          <span className="block text-[0.625rem] text-muted-foreground">
+                            {trackedText}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {share !== null && (
+                <p className="text-xs text-muted-foreground">
+                  Compressor ran during {formatPercent(share)} of fan hours.
+                </p>
+              )}
+
+              <p className="text-[0.625rem] text-muted-foreground">
+                As of {lifetime.ts && formatMoment(lifetime.ts)}
+                {lifetime.tracked_since &&
+                  ` · tracking since ${formatMoment(lifetime.tracked_since)}`}
+              </p>
+            </div>
+          )
+        })}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -433,16 +546,6 @@ function UsageContent({ days, shown }: UsageContentProps) {
   }))
 
   const hasAnyData = visible.some((t) => t.totals.coverage > 0)
-  if (!hasAnyData) {
-    return (
-      <Card>
-        <CardContent className="flex flex-col gap-2 py-10 text-center text-sm text-muted-foreground">
-          <span>No usage data yet.</span>
-          <span>Samples start saving every minute once the backend runs.</span>
-        </CardContent>
-      </Card>
-    )
-  }
 
   const lowCoverage = visible.some(
     (t) => t.totals.coverage > 0 && t.totals.coverage < 0.9,
@@ -456,8 +559,23 @@ function UsageContent({ days, shown }: UsageContentProps) {
   const runtimeData = mergeDays(visible, (day) => day[metric])
   const humidityData = mergeDays(visible, (day) => day.humidity)
 
+  if (!hasAnyData) {
+    return (
+      <div className="flex flex-col gap-4">
+        <LifetimeCard allIds={allIds} thermostats={visible} />
+        <Card>
+          <CardContent className="flex flex-col gap-2 py-10 text-center text-sm text-muted-foreground">
+            <span>No usage data in this date range yet.</span>
+            <span>Samples save every minute once the backend runs.</span>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-4">
+      <LifetimeCard allIds={allIds} thermostats={visible} />
       <AtAGlance allIds={allIds} stats={stats} />
 
       <Card>

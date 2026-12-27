@@ -14,6 +14,7 @@ export type WeeklySchedule = components['schemas']['WeeklySchedule']
 export type UsageDay = components['schemas']['UsageDay']
 export type UsageChange = components['schemas']['UsageChange']
 export type UsageTotals = components['schemas']['UsageTotals']
+export type UsageLifetime = components['schemas']['UsageLifetime']
 export type ThermostatUsage = components['schemas']['ThermostatUsage']
 export type UsageHistory = components['schemas']['UsageHistory']
 
