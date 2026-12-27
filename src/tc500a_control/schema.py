@@ -136,11 +136,25 @@ class UsageChange(BaseModel):
     after: str
 
 
+class UsageLifetime(BaseModel):
+    """Cumulative device counters from the newest valid sample, plus change while tracked."""
+
+    ts: datetime.datetime | None
+    fan_hours: float | None
+    compressor_hours: float | None
+    backup_heat_hours: float | None
+    tracked_since: datetime.datetime | None
+    fan_hours_tracked: float | None
+    compressor_hours_tracked: float | None
+    backup_heat_hours_tracked: float | None
+
+
 class ThermostatUsage(BaseModel):
     thermostat_id: str
     days: list[UsageDay]
     changes: list[UsageChange]
     totals: UsageTotals
+    lifetime: UsageLifetime
 
 
 class UsageHistory(BaseModel):

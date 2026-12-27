@@ -13,6 +13,7 @@ from tc500a_control.schema import (
     UsageChange,
     UsageDay,
     UsageHistory,
+    UsageLifetime,
     UsageTotals,
 )
 from tc500a_control.settings import get_settings
@@ -176,6 +177,7 @@ def _aggregate_thermostat(
     start: datetime.datetime,
     now: datetime.datetime,
     max_gap: float,
+    lifetime: UsageLifetime,
 ) -> ThermostatUsage:
     day_accs = {day: _Acc() for day in day_list}
     total = _Acc()
@@ -291,6 +293,62 @@ def _aggregate_thermostat(
         days=days,
         changes=changes,
         totals=totals,
+        lifetime=lifetime,
+    )
+
+
+async def _lifetime(
+    session: AsyncSession, thermostat_id: str, now: datetime.datetime
+) -> UsageLifetime:
+    """Newest value of each counter, and the change since it was first seen."""
+    fields = ("fan_hours", "compressor_hours", "backup_heat_hours")
+
+    async def edge_sample(field: str, newest: bool) -> Sample | None:
+        column = getattr(Sample, field)
+        ordering = Sample.ts.desc() if newest else Sample.ts.asc()
+        return (
+            await session.exec(
+                select(Sample)
+                .where(
+                    Sample.thermostat_id == thermostat_id,
+                    Sample.ts <= now,
+                    column.is_not(None),
+                )
+                .order_by(ordering)
+                .limit(1)
+            )
+        ).first()
+
+    newest_rows = {field: await edge_sample(field, newest=True) for field in fields}
+    oldest_rows = {field: await edge_sample(field, newest=False) for field in fields}
+
+    newest_times = [row.ts for row in newest_rows.values() if row is not None]
+    oldest_times = [row.ts for row in oldest_rows.values() if row is not None]
+
+    def current(field: str) -> float | None:
+        row = newest_rows[field]
+        return getattr(row, field) if row is not None else None
+
+    def tracked(field: str) -> float | None:
+        old = oldest_rows[field]
+        new = newest_rows[field]
+        if old is None or new is None:
+            return None
+        start = getattr(old, field)
+        end = getattr(new, field)
+        if start is None or end is None or end < start:
+            return None
+        return end - start
+
+    return UsageLifetime(
+        ts=max(newest_times) if newest_times else None,
+        fan_hours=current("fan_hours"),
+        compressor_hours=current("compressor_hours"),
+        backup_heat_hours=current("backup_heat_hours"),
+        tracked_since=min(oldest_times) if oldest_times else None,
+        fan_hours_tracked=tracked("fan_hours"),
+        compressor_hours_tracked=tracked("compressor_hours"),
+        backup_heat_hours_tracked=tracked("backup_heat_hours"),
     )
 
 
@@ -334,6 +392,7 @@ async def get_usage_history(
                 start,
                 now,
                 max_gap,
+                await _lifetime(session, thermostat_id, now),
             )
         )
 
