@@ -221,3 +221,8 @@ __marimo__/
 
 # Site-specific thermostat inventory
 thermostats.toml
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal

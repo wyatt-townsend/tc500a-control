@@ -34,6 +34,10 @@ The container uses host networking so BACnet can bind to the host's LAN address.
 a Linux host: Docker Desktop can't bind host IP addresses. In `.env`, set `API_HOST=0.0.0.0`
 and set `BACNET_BIND_INTERFACE` to the host's address and prefix, such as `192.168.0.50/24`.
 
+The usage database is stored in the `tc500a-data` Docker volume, so it survives a container
+rebuild. `compose.yaml` sets `DATABASE_URL` to `/data/tc500a.db` inside that volume. Run
+`docker compose down -v` to delete the stored history.
+
 To find thermostats, stop the server first, because both use the BACnet port:
 
 ```sh

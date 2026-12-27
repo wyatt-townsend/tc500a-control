@@ -3,6 +3,12 @@ services:
     build: .
     network_mode: host
     env_file: .env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:////data/tc500a.db
     volumes:
       - ./thermostats.toml:/app/thermostats.toml:ro
+      - tc500a-data:/data
     restart: unless-stopped
+
+volumes:
+  tc500a-data:

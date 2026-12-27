@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     api_port: Port
     bacnet_bind_interface: IPv4Interface
     thermostats: dict[ThermostatId, ThermostatConfig] = {}
+    database_url: str
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", toml_file="thermostats.toml"

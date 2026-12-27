@@ -1,9 +1,12 @@
+import datetime
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from bacpypes3.pdu import Address
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
 
+from tc500a_control.db import engine, init_db
 from tc500a_control.schema import (
     HealthStatus,
     HumidityValue,
@@ -18,6 +21,7 @@ from tc500a_control.schema import (
 )
 from tc500a_control.settings import get_settings
 from tc500a_control.thermostat import TC500AThermostat, create_bacnet_client
+from tc500a_control.usage import poll_once, read_usage_value
 
 
 @asynccontextmanager
@@ -27,15 +31,33 @@ async def lifespan(app: FastAPI):
     if not settings.thermostats:
         raise RuntimeError("No thermostats configured; see thermostats.example.toml")
 
+    await init_db()
+
     bacnet = create_bacnet_client(settings.bacnet_bind_interface)
 
     app.state.thermostats = {
         thermostat_id: TC500AThermostat(bacnet, Address(str(config.address)))
         for thermostat_id, config in settings.thermostats.items()
     }
-    yield
 
-    bacnet.close()
+    scheduler = AsyncIOScheduler()
+    scheduler.add_job(
+        poll_once,
+        "interval",
+        minutes=1,
+        args=[app.state.thermostats],
+        next_run_time=datetime.datetime.now(datetime.UTC),
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.start()
+
+    try:
+        yield
+    finally:
+        scheduler.shutdown(wait=False)
+        await engine.dispose()
+        bacnet.close()
 
 
 def get_thermostat(request: Request, thermostat_id: str) -> TC500AThermostat:
@@ -187,15 +209,7 @@ async def write_schedule(
 # Usage
 @device.get("/usage")
 async def read_usage(thermostat: ThermostatDep) -> UsageValue:
-    fan_hours = await thermostat.get_total_fan_run_time()
-    compressor_hours = await thermostat.get_total_compressor_run_time()
-    backup_heat_hours = await thermostat.get_total_backup_heat_run_time()
-
-    return UsageValue(
-        fan_hours=fan_hours,
-        compressor_hours=compressor_hours,
-        backup_heat_hours=backup_heat_hours,
-    )
+    return await read_usage_value(thermostat)
 
 
 device.include_router(setpoints)
