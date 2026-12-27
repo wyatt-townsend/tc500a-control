@@ -38,6 +38,17 @@ The usage database is stored in the `tc500a-data` Docker volume, so it survives 
 rebuild. `compose.yaml` sets `DATABASE_URL` to `/data/tc500a.db` inside that volume. Run
 `docker compose down -v` to delete the stored history.
 
+## Usage history
+
+The backend reads 11 points per thermostat every poll (`POLL_INTERVAL_SECONDS`, default 60)
+and saves them as samples in SQLite. Open the Usage page at `/usage` to compare thermostats
+by day: run time, share of time running, starts and run length, backup heat, room
+temperature vs target, humidity, setting changes, and data coverage.
+
+`TIMEZONE` (an IANA name, such as `America/New_York`) sets the day boundaries for history.
+`DATABASE_URL` defaults to nothing; set it in `.env`. If you change the sample table, delete
+`tc500a.db` so the app rebuilds it on start.
+
 To find thermostats, stop the server first, because both use the BACnet port:
 
 ```sh
