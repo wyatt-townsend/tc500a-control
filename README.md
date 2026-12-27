@@ -5,6 +5,8 @@ A fastAPI-based web server for controlling the TC500A thermostat.
 ## Configuration
 
 Copy `.env.example` to `.env` and set the server and BACnet network settings.
+`LOG_LEVEL` sets the log verbosity: `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL`
+(default `INFO`). Logs go to stderr.
 
 Copy `thermostats.example.toml` to `thermostats.toml` and list your thermostats. Each id
 is used in API URLs, such as `/api/thermostats/lobby/temperature`.

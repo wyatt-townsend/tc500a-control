@@ -1,6 +1,6 @@
 import functools
 from ipaddress import IPv4Address, IPv4Interface
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, Field, StringConstraints, field_validator
@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     database_url: str
     poll_interval_seconds: int = Field(default=60, ge=5)
     timezone: str
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     @field_validator("timezone")
     @classmethod

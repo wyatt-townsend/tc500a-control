@@ -57,7 +57,13 @@ async def read_sample(
             for name, read in reads.items():
                 try:
                     sample[name] = await read()
-                except Exception:  # noqa: BLE001 - one failed point must not stop the rest
+                except Exception:
+                    logger.debug(
+                        "Read %s failed for %s",
+                        name,
+                        thermostat.address,
+                        exc_info=True,
+                    )
                     mark_failed(name)
     except TimeoutError:
         for name in reads:

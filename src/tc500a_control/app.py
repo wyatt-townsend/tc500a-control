@@ -1,4 +1,5 @@
 import datetime
+import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
@@ -25,6 +26,8 @@ from tc500a_control.schema import (
 from tc500a_control.settings import get_settings
 from tc500a_control.thermostat import TC500AThermostat, create_bacnet_client
 from tc500a_control.usage import poll_once, read_usage_value
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -55,9 +58,17 @@ async def lifespan(app: FastAPI):
     )
     scheduler.start()
 
+    logger.info(
+        "Polling %d thermostats (%s) every %ds",
+        len(app.state.thermostats),
+        ", ".join(app.state.thermostats),
+        settings.poll_interval_seconds,
+    )
+
     try:
         yield
     finally:
+        logger.info("Shutting down")
         scheduler.shutdown(wait=False)
         await engine.dispose()
         bacnet.close()

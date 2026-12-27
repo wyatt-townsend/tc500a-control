@@ -1,12 +1,16 @@
 import asyncio
+import logging
 
 from bacpypes3.apdu import ErrorRejectAbortNack
 from bacpypes3.ipv4.app import NormalApplication
 from bacpypes3.pdu import Address
 from bacpypes3.primitivedata import ObjectIdentifier
 
+from tc500a_control.logging_config import configure_logging
 from tc500a_control.settings import get_settings
 from tc500a_control.thermostat import create_bacnet_client
+
+logger = logging.getLogger(__name__)
 
 
 async def _read(
@@ -18,6 +22,7 @@ async def _read(
     try:
         return str(await bacnet.read_property(address, device, prop))
     except ErrorRejectAbortNack:
+        logger.debug("Read %s from %s failed", prop, device, exc_info=True)
         return "unknown"
 
 
@@ -29,7 +34,7 @@ async def discover() -> None:
         replies = await bacnet.who_is()
 
         if not replies:
-            print("No BACnet devices replied")
+            logger.warning("No BACnet devices replied")
 
         for reply in replies:
             address = reply.pduSource
@@ -46,4 +51,5 @@ async def discover() -> None:
 
 
 def main() -> None:
+    configure_logging(get_settings().log_level)
     asyncio.run(discover())
