@@ -9,18 +9,30 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from tc500a_control.settings import get_settings
 
 
-class UsageSnapshot(SQLModel, table=True):
-    __tablename__ = "usage_snapshot"
-    __table_args__ = (
-        Index("ix_usage_snapshot_thermostat_time", "thermostat_id", "ts"),
-    )
+class Sample(SQLModel, table=True):
+    """One poll result for one thermostat.
+
+    Metric columns are null when that read failed. ``error`` is null when every
+    read succeeded, which marks the row as a complete sample for coverage.
+    """
+
+    __tablename__ = "sample"
+    __table_args__ = (Index("ix_sample_thermostat_time", "thermostat_id", "ts"),)
 
     id: int | None = Field(default=None, primary_key=True)
     thermostat_id: str
     ts: datetime.datetime
-    fan_hours: float
-    compressor_hours: float
-    backup_heat_hours: float
+    fan_hours: float | None = None
+    compressor_hours: float | None = None
+    backup_heat_hours: float | None = None
+    space_temp: float | None = None
+    heat_setpoint: float | None = None
+    cool_setpoint: float | None = None
+    humidity: float | None = None
+    compressor_stages: int | None = None
+    eff_temp_mode: str | None = None
+    mode: str | None = None
+    error: str | None = None
 
 
 engine = create_async_engine(get_settings().database_url)

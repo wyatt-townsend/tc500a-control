@@ -23,6 +23,16 @@ class SystemMode(StrEnum):
     OFF = "off"
 
 
+class EffTempMode(StrEnum):
+    """What the equipment is doing right now (no_EffTempMode, MSO 6)."""
+
+    COOL = "cool"
+    REHEAT = "reheat"
+    HEAT = "heat"
+    EMERGENCY_HEAT = "emergency-heat"
+    OFF = "off"
+
+
 class OccupancyState(StrEnum):
     OCCUPIED = "occupied"
     UNOCCUPIED = "unoccupied"
@@ -86,3 +96,55 @@ class UsageValue(BaseModel):
     fan_hours: float = Field(ge=0)
     compressor_hours: float = Field(ge=0)
     backup_heat_hours: float = Field(ge=0)
+
+
+class UsageDay(BaseModel):
+    date: datetime.date
+    compressor_hours: float
+    heating_hours: float
+    cooling_hours: float
+    fan_hours: float
+    backup_heat_hours: float
+    covered_hours: float
+    duty_cycle: float | None
+    starts: int
+    avg_run_minutes: float | None
+    space_temp: float | None
+    heat_setpoint: float | None
+    cool_setpoint: float | None
+    humidity: float | None
+    coverage: float
+
+
+class UsageTotals(BaseModel):
+    compressor_hours: float
+    heating_hours: float
+    cooling_hours: float
+    fan_hours: float
+    backup_heat_hours: float
+    covered_hours: float
+    duty_cycle: float | None
+    starts: int
+    avg_run_minutes: float | None
+    coverage: float
+
+
+class UsageChange(BaseModel):
+    ts: datetime.datetime
+    field: Literal["mode", "heat_setpoint", "cool_setpoint"]
+    before: str
+    after: str
+
+
+class ThermostatUsage(BaseModel):
+    thermostat_id: str
+    days: list[UsageDay]
+    changes: list[UsageChange]
+    totals: UsageTotals
+
+
+class UsageHistory(BaseModel):
+    days: int
+    start: datetime.datetime
+    end: datetime.datetime
+    thermostats: list[ThermostatUsage]

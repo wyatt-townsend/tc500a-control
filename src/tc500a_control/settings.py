@@ -1,8 +1,9 @@
 import functools
 from ipaddress import IPv4Address, IPv4Interface
 from typing import Annotated
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -24,6 +25,17 @@ class Settings(BaseSettings):
     bacnet_bind_interface: IPv4Interface
     thermostats: dict[ThermostatId, ThermostatConfig] = {}
     database_url: str
+    poll_interval_seconds: int = Field(default=60, ge=5)
+    timezone: str
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError as exc:
+            raise ValueError(f"Unknown timezone: {value}") from exc
+        return value
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", toml_file="thermostats.toml"

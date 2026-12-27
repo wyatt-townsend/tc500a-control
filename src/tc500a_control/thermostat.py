@@ -10,6 +10,7 @@ from bacpypes3.primitivedata import Time, Unsigned
 
 from tc500a_control.schema import (
     Days,
+    EffTempMode,
     OccupancyState,
     SystemMode,
     Transition,
@@ -34,6 +35,14 @@ SYS_MODE_VALUES = {
     SystemMode.OFF: 5,
 }
 SYS_MODE_NAMES = {v: k for k, v in SYS_MODE_VALUES.items()}
+
+EFF_TEMP_MODE_NAMES = {
+    1: EffTempMode.COOL,
+    2: EffTempMode.REHEAT,
+    3: EffTempMode.HEAT,
+    4: EffTempMode.EMERGENCY_HEAT,
+    5: EffTempMode.OFF,
+}
 
 
 def _day(changes: list[Transition]) -> DailySchedule:
@@ -87,6 +96,27 @@ class TC500AThermostat:
         await self.app.write_property(
             self.address, "multi-state-value,8", "present-value", SYS_MODE_VALUES[mode]
         )
+
+    async def get_effective_temp_mode(self) -> EffTempMode:
+        value = await self.app.read_property(
+            self.address, "multi-state-output,6", "present-value"
+        )
+
+        return EFF_TEMP_MODE_NAMES[int(value)]
+
+    async def get_active_cool_stages(self) -> int:
+        value = await self.app.read_property(
+            self.address, "analog-output,11", "present-value"
+        )
+
+        return int(value)
+
+    async def get_active_comp_heat_stages(self) -> int:
+        value = await self.app.read_property(
+            self.address, "analog-output,10", "present-value"
+        )
+
+        return int(value)
 
     # Setpoints
     async def get_effective_cool_setpoint(self) -> float:

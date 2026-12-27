@@ -4,9 +4,11 @@ from typing import Annotated
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from bacpypes3.pdu import Address
-from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
+from sqlmodel.ext.asyncio.session import AsyncSession
 
-from tc500a_control.db import engine, init_db
+from tc500a_control.db import engine, get_session, init_db
+from tc500a_control.history import get_usage_history
 from tc500a_control.schema import (
     HealthStatus,
     HumidityValue,
@@ -16,6 +18,7 @@ from tc500a_control.schema import (
     SystemModeValue,
     TemperatureValue,
     ThermostatList,
+    UsageHistory,
     UsageValue,
     WeeklySchedule,
 )
@@ -44,7 +47,7 @@ async def lifespan(app: FastAPI):
     scheduler.add_job(
         poll_once,
         "interval",
-        minutes=1,
+        seconds=settings.poll_interval_seconds,
         args=[app.state.thermostats],
         next_run_time=datetime.datetime.now(datetime.UTC),
         max_instances=1,
@@ -72,6 +75,7 @@ def get_thermostat(request: Request, thermostat_id: str) -> TC500AThermostat:
 
 
 ThermostatDep = Annotated[TC500AThermostat, Depends(get_thermostat)]
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 app = FastAPI(title="TC500A Control", lifespan=lifespan)
 api = APIRouter(prefix="/api")
@@ -91,6 +95,16 @@ def health() -> HealthStatus:
 @api.get("/thermostats")
 async def list_thermostats(request: Request) -> ThermostatList:
     return ThermostatList(thermostats=list(request.app.state.thermostats))
+
+
+@api.get("/usage/history")
+async def read_usage_history(
+    request: Request,
+    session: SessionDep,
+    days: Annotated[int, Query(ge=1, le=366)] = 7,
+) -> UsageHistory:
+    thermostat_ids = list(request.app.state.thermostats)
+    return await get_usage_history(session, thermostat_ids, days)
 
 
 # Environment
