@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Calendar03Icon, DropletIcon } from '@hugeicons/core-free-icons'
+import { Calendar03Icon, ChartHistogramIcon, DropletIcon } from '@hugeicons/core-free-icons'
 import { cn } from '@/lib/utils'
 import {
   Card,
@@ -56,6 +56,13 @@ function ThermostatCard({ id }: ThermostatCardProps) {
             className={cn(buttonVariants({ variant: 'ghost', size: 'icon-lg' }), 'size-11 rounded-full')}
           >
             <HugeiconsIcon icon={Calendar03Icon} size={20} />
+          </Link>
+          <Link
+            to="/usage"
+            aria-label="Usage"
+            className={cn(buttonVariants({ variant: 'ghost', size: 'icon-lg' }), 'size-11 rounded-full')}
+          >
+            <HugeiconsIcon icon={ChartHistogramIcon} size={20} />
           </Link>
         </CardAction>
       </CardHeader>

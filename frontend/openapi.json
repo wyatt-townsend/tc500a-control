@@ -23,6 +23,48 @@
         }
       }
     },
+    "/api/usage/history": {
+      "get": {
+        "summary": "Read Usage History",
+        "operationId": "read_usage_history_api_usage_history_get",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 366,
+              "minimum": 1,
+              "default": 7,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageHistory"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/thermostats/{thermostat_id}/temperature": {
       "get": {
         "summary": "Read Temp",
@@ -782,6 +824,39 @@
         ],
         "title": "ThermostatList"
       },
+      "ThermostatUsage": {
+        "properties": {
+          "thermostat_id": {
+            "type": "string",
+            "title": "Thermostat Id"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/UsageDay"
+            },
+            "type": "array",
+            "title": "Days"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/UsageChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/UsageTotals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thermostat_id",
+          "days",
+          "changes",
+          "totals"
+        ],
+        "title": "ThermostatUsage"
+      },
       "Transition": {
         "properties": {
           "time": {
@@ -800,6 +875,271 @@
         ],
         "title": "Transition",
         "description": "A change point: the state holds until the day's next transition."
+      },
+      "UsageChange": {
+        "properties": {
+          "ts": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ts"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "mode",
+              "heat_setpoint",
+              "cool_setpoint"
+            ],
+            "title": "Field"
+          },
+          "before": {
+            "type": "string",
+            "title": "Before"
+          },
+          "after": {
+            "type": "string",
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ts",
+          "field",
+          "before",
+          "after"
+        ],
+        "title": "UsageChange"
+      },
+      "UsageDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "compressor_hours": {
+            "type": "number",
+            "title": "Compressor Hours"
+          },
+          "heating_hours": {
+            "type": "number",
+            "title": "Heating Hours"
+          },
+          "cooling_hours": {
+            "type": "number",
+            "title": "Cooling Hours"
+          },
+          "fan_hours": {
+            "type": "number",
+            "title": "Fan Hours"
+          },
+          "backup_heat_hours": {
+            "type": "number",
+            "title": "Backup Heat Hours"
+          },
+          "covered_hours": {
+            "type": "number",
+            "title": "Covered Hours"
+          },
+          "duty_cycle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duty Cycle"
+          },
+          "starts": {
+            "type": "integer",
+            "title": "Starts"
+          },
+          "avg_run_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Run Minutes"
+          },
+          "space_temp": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Space Temp"
+          },
+          "heat_setpoint": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heat Setpoint"
+          },
+          "cool_setpoint": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cool Setpoint"
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "compressor_hours",
+          "heating_hours",
+          "cooling_hours",
+          "fan_hours",
+          "backup_heat_hours",
+          "covered_hours",
+          "duty_cycle",
+          "starts",
+          "avg_run_minutes",
+          "space_temp",
+          "heat_setpoint",
+          "cool_setpoint",
+          "humidity",
+          "coverage"
+        ],
+        "title": "UsageDay"
+      },
+      "UsageHistory": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "thermostats": {
+            "items": {
+              "$ref": "#/components/schemas/ThermostatUsage"
+            },
+            "type": "array",
+            "title": "Thermostats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days",
+          "start",
+          "end",
+          "thermostats"
+        ],
+        "title": "UsageHistory"
+      },
+      "UsageTotals": {
+        "properties": {
+          "compressor_hours": {
+            "type": "number",
+            "title": "Compressor Hours"
+          },
+          "heating_hours": {
+            "type": "number",
+            "title": "Heating Hours"
+          },
+          "cooling_hours": {
+            "type": "number",
+            "title": "Cooling Hours"
+          },
+          "fan_hours": {
+            "type": "number",
+            "title": "Fan Hours"
+          },
+          "backup_heat_hours": {
+            "type": "number",
+            "title": "Backup Heat Hours"
+          },
+          "covered_hours": {
+            "type": "number",
+            "title": "Covered Hours"
+          },
+          "duty_cycle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duty Cycle"
+          },
+          "starts": {
+            "type": "integer",
+            "title": "Starts"
+          },
+          "avg_run_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Run Minutes"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "compressor_hours",
+          "heating_hours",
+          "cooling_hours",
+          "fan_hours",
+          "backup_heat_hours",
+          "covered_hours",
+          "duty_cycle",
+          "starts",
+          "avg_run_minutes",
+          "coverage"
+        ],
+        "title": "UsageTotals"
       },
       "UsageValue": {
         "properties": {

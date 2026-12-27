@@ -11,6 +11,11 @@ export type SystemMode = components['schemas']['SystemMode']
 export type OccupancyState = components['schemas']['OccupancyState']
 export type Transition = components['schemas']['Transition']
 export type WeeklySchedule = components['schemas']['WeeklySchedule']
+export type UsageDay = components['schemas']['UsageDay']
+export type UsageChange = components['schemas']['UsageChange']
+export type UsageTotals = components['schemas']['UsageTotals']
+export type ThermostatUsage = components['schemas']['ThermostatUsage']
+export type UsageHistory = components['schemas']['UsageHistory']
 
 // FastAPI errors arrive as { detail: string } (404), { detail: [{ msg }] } (422),
 // or plain text (500, e.g. a BACnet timeout).

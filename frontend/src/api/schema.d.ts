@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/usage/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Usage History */
+        get: operations["read_usage_history_api_usage_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/thermostats/{thermostat_id}/temperature": {
         parameters: {
             query?: never;
@@ -267,6 +284,16 @@ export interface components {
             /** Thermostats */
             thermostats: string[];
         };
+        /** ThermostatUsage */
+        ThermostatUsage: {
+            /** Thermostat Id */
+            thermostat_id: string;
+            /** Days */
+            days: components["schemas"]["UsageDay"][];
+            /** Changes */
+            changes: components["schemas"]["UsageChange"][];
+            totals: components["schemas"]["UsageTotals"];
+        };
         /**
          * Transition
          * @description A change point: the state holds until the day's next transition.
@@ -278,6 +305,99 @@ export interface components {
              */
             time: string;
             state: components["schemas"]["OccupancyState"];
+        };
+        /** UsageChange */
+        UsageChange: {
+            /**
+             * Ts
+             * Format: date-time
+             */
+            ts: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "mode" | "heat_setpoint" | "cool_setpoint";
+            /** Before */
+            before: string;
+            /** After */
+            after: string;
+        };
+        /** UsageDay */
+        UsageDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Compressor Hours */
+            compressor_hours: number;
+            /** Heating Hours */
+            heating_hours: number;
+            /** Cooling Hours */
+            cooling_hours: number;
+            /** Fan Hours */
+            fan_hours: number;
+            /** Backup Heat Hours */
+            backup_heat_hours: number;
+            /** Covered Hours */
+            covered_hours: number;
+            /** Duty Cycle */
+            duty_cycle: number | null;
+            /** Starts */
+            starts: number;
+            /** Avg Run Minutes */
+            avg_run_minutes: number | null;
+            /** Space Temp */
+            space_temp: number | null;
+            /** Heat Setpoint */
+            heat_setpoint: number | null;
+            /** Cool Setpoint */
+            cool_setpoint: number | null;
+            /** Humidity */
+            humidity: number | null;
+            /** Coverage */
+            coverage: number;
+        };
+        /** UsageHistory */
+        UsageHistory: {
+            /** Days */
+            days: number;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /** Thermostats */
+            thermostats: components["schemas"]["ThermostatUsage"][];
+        };
+        /** UsageTotals */
+        UsageTotals: {
+            /** Compressor Hours */
+            compressor_hours: number;
+            /** Heating Hours */
+            heating_hours: number;
+            /** Cooling Hours */
+            cooling_hours: number;
+            /** Fan Hours */
+            fan_hours: number;
+            /** Backup Heat Hours */
+            backup_heat_hours: number;
+            /** Covered Hours */
+            covered_hours: number;
+            /** Duty Cycle */
+            duty_cycle: number | null;
+            /** Starts */
+            starts: number;
+            /** Avg Run Minutes */
+            avg_run_minutes: number | null;
+            /** Coverage */
+            coverage: number;
         };
         /** UsageValue */
         UsageValue: {
@@ -348,6 +468,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThermostatList"];
+                };
+            };
+        };
+    };
+    read_usage_history_api_usage_history_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
